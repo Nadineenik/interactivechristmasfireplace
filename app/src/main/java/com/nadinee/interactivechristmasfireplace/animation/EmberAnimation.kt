@@ -13,8 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.nadinee.interactivechristmasfireplace.ui.theme.ChristmasRedDark
 import com.nadinee.interactivechristmasfireplace.ui.theme.EmberRed
@@ -25,7 +27,8 @@ import com.nadinee.interactivechristmasfireplace.ui.theme.WoodMid
 import com.nadinee.interactivechristmasfireplace.ui.theme.WoodWarm
 
 /**
- * Burning stacked logs with pulsing ember bed and glowing bark cracks.
+ * Burning stacked logs with bark grain lines, growth rings, soft glowing coal halos,
+ * and pulsing ember cracks.
  */
 @Composable
 fun EmberAnimation(
@@ -64,14 +67,24 @@ fun EmberAnimation(
             Triple(0.73f, 0.84f, FireGlow)
         )
         coals.forEach { (cx, cy, color) ->
+            val center = Offset(w * cx, h * cy)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(color.copy(alpha = 0.65f * emberAlpha), Color.Transparent),
+                    center = center,
+                    radius = h * 0.16f
+                ),
+                radius = h * 0.16f,
+                center = center
+            )
             drawCircle(
                 color = color.copy(alpha = emberAlpha),
                 radius = h * 0.068f,
-                center = Offset(w * cx, h * cy)
+                center = center
             )
         }
 
-        // Back log
+        // Back log (with bark texture & growth ring)
         rotate(degrees = -5f, pivot = Offset(w * 0.50f, h * 0.60f)) {
             drawRoundRect(
                 color = WoodMid,
@@ -79,28 +92,20 @@ fun EmberAnimation(
                 size = Size(w * 0.72f, h * 0.28f),
                 cornerRadius = CornerRadius(h * 0.13f, h * 0.13f)
             )
+            drawLine(WoodDark.copy(alpha = 0.7f), Offset(w * 0.20f, h * 0.46f), Offset(w * 0.81f, h * 0.46f), h * 0.02f)
+            drawLine(WoodDark.copy(alpha = 0.7f), Offset(w * 0.25f, h * 0.57f), Offset(w * 0.76f, h * 0.57f), h * 0.02f)
+            drawOval(Color(0xFF5A3721), Offset(w * 0.12f, h * 0.40f), Size(w * 0.06f, h * 0.28f))
             drawOval(
-                color = Color(0xFF5A3721),
-                topLeft = Offset(w * 0.12f, h * 0.40f),
-                size = Size(w * 0.06f, h * 0.28f)
+                color = Color(0xFF8C5A38).copy(alpha = 0.72f),
+                topLeft = Offset(w * 0.135f, h * 0.46f),
+                size = Size(w * 0.03f, h * 0.16f),
+                style = Stroke(width = h * 0.015f)
             )
-            drawLine(
-                color = FireGlow.copy(alpha = emberAlpha),
-                start = Offset(w * 0.30f, h * 0.50f),
-                end = Offset(w * 0.43f, h * 0.53f),
-                strokeWidth = h * 0.032f,
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = FireGlow.copy(alpha = emberAlpha),
-                start = Offset(w * 0.58f, h * 0.47f),
-                end = Offset(w * 0.70f, h * 0.52f),
-                strokeWidth = h * 0.032f,
-                cap = StrokeCap.Round
-            )
+            drawLine(FireGlow.copy(alpha = emberAlpha), Offset(w * 0.30f, h * 0.50f), Offset(w * 0.43f, h * 0.53f), h * 0.032f, StrokeCap.Round)
+            drawLine(FireGlow.copy(alpha = emberAlpha), Offset(w * 0.58f, h * 0.47f), Offset(w * 0.70f, h * 0.52f), h * 0.032f, StrokeCap.Round)
         }
 
-        // Front left log
+        // Front left log (with bark texture & growth ring)
         rotate(degrees = 8f, pivot = Offset(w * 0.36f, h * 0.68f)) {
             drawRoundRect(
                 color = WoodWarm,
@@ -108,21 +113,19 @@ fun EmberAnimation(
                 size = Size(w * 0.54f, h * 0.27f),
                 cornerRadius = CornerRadius(h * 0.12f, h * 0.12f)
             )
+            drawLine(WoodDark.copy(alpha = 0.75f), Offset(w * 0.15f, h * 0.61f), Offset(w * 0.58f, h * 0.61f), h * 0.02f)
+            drawLine(WoodDark.copy(alpha = 0.75f), Offset(w * 0.18f, h * 0.72f), Offset(w * 0.54f, h * 0.72f), h * 0.02f)
+            drawOval(WoodLight, Offset(w * 0.60f, h * 0.54f), Size(w * 0.055f, h * 0.27f))
             drawOval(
-                color = WoodLight,
-                topLeft = Offset(w * 0.60f, h * 0.54f),
-                size = Size(w * 0.055f, h * 0.27f)
+                color = Color(0xFF9B6844).copy(alpha = 0.75f),
+                topLeft = Offset(w * 0.613f, h * 0.60f),
+                size = Size(w * 0.028f, h * 0.14f),
+                style = Stroke(width = h * 0.015f)
             )
-            drawLine(
-                color = EmberRed.copy(alpha = emberAlpha),
-                start = Offset(w * 0.23f, h * 0.64f),
-                end = Offset(w * 0.39f, h * 0.68f),
-                strokeWidth = h * 0.038f,
-                cap = StrokeCap.Round
-            )
+            drawLine(EmberRed.copy(alpha = emberAlpha), Offset(w * 0.23f, h * 0.64f), Offset(w * 0.39f, h * 0.68f), h * 0.038f, StrokeCap.Round)
         }
 
-        // Front right log
+        // Front right log (with bark texture & growth ring)
         rotate(degrees = -9f, pivot = Offset(w * 0.66f, h * 0.68f)) {
             drawRoundRect(
                 color = WoodDark,
@@ -130,18 +133,16 @@ fun EmberAnimation(
                 size = Size(w * 0.54f, h * 0.27f),
                 cornerRadius = CornerRadius(h * 0.12f, h * 0.12f)
             )
+            drawLine(Color(0xFF1F1006).copy(alpha = 0.8f), Offset(w * 0.43f, h * 0.62f), Offset(w * 0.83f, h * 0.62f), h * 0.02f)
+            drawLine(Color(0xFF1F1006).copy(alpha = 0.8f), Offset(w * 0.46f, h * 0.73f), Offset(w * 0.80f, h * 0.73f), h * 0.02f)
+            drawOval(Color(0xFF5A3721), Offset(w * 0.35f, h * 0.55f), Size(w * 0.055f, h * 0.27f))
             drawOval(
-                color = Color(0xFF5A3721),
-                topLeft = Offset(w * 0.35f, h * 0.55f),
-                size = Size(w * 0.055f, h * 0.27f)
+                color = Color(0xFF8C5A38).copy(alpha = 0.72f),
+                topLeft = Offset(w * 0.364f, h * 0.61f),
+                size = Size(w * 0.028f, h * 0.14f),
+                style = Stroke(width = h * 0.015f)
             )
-            drawLine(
-                color = FireGlow.copy(alpha = emberAlpha),
-                start = Offset(w * 0.50f, h * 0.68f),
-                end = Offset(w * 0.69f, h * 0.64f),
-                strokeWidth = h * 0.034f,
-                cap = StrokeCap.Round
-            )
+            drawLine(FireGlow.copy(alpha = emberAlpha), Offset(w * 0.50f, h * 0.68f), Offset(w * 0.69f, h * 0.64f), h * 0.034f, StrokeCap.Round)
         }
     }
 }

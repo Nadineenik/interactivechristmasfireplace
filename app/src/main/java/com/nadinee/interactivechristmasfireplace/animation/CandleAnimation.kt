@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.scale
@@ -22,7 +23,7 @@ import com.nadinee.interactivechristmasfireplace.ui.theme.OnGold
 import com.nadinee.interactivechristmasfireplace.ui.theme.WarmParchment
 
 /**
- * Interactive flickering candle drawn on Canvas.
+ * Interactive flickering candle drawn on Canvas with soft radial glow halo.
  */
 @Composable
 fun CandleAnimation(
@@ -59,12 +60,20 @@ fun CandleAnimation(
         val w = size.width
         val h = size.height
 
-        // Flame halo and teardrop flame
         if (flameAlpha > 0f) {
-            drawOval(
-                color = FireGlow.copy(alpha = 0.35f * flameAlpha),
-                topLeft = Offset(w * 0.16f, h * 0.04f),
-                size = Size(w * 0.68f, h * 0.32f)
+            // Soft radial glow halo around candle flame
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        FireGlow.copy(alpha = 0.50f * flameAlpha),
+                        GoldAccent.copy(alpha = 0.16f * flameAlpha),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.5f, h * 0.21f),
+                    radius = w * 0.92f
+                ),
+                radius = w * 0.92f,
+                center = Offset(w * 0.5f, h * 0.21f)
             )
             scale(scaleX = 1f, scaleY = flameScaleY, pivot = Offset(w * 0.5f, h * 0.32f)) {
                 val outerFlame = Path().apply {
@@ -92,9 +101,11 @@ fun CandleAnimation(
             size = Size(w * 0.08f, h * 0.07f)
         )
 
-        // Wax body
+        // Wax body with subtle vertical shading
         drawRoundRect(
-            color = bodyColor,
+            brush = Brush.horizontalGradient(
+                colors = listOf(bodyColor, bodyColor.copy(alpha = 0.88f), bodyColor)
+            ),
             topLeft = Offset(w * 0.22f, h * 0.36f),
             size = Size(w * 0.56f, h * 0.62f),
             cornerRadius = CornerRadius(w * 0.12f, w * 0.12f)
@@ -102,7 +113,7 @@ fun CandleAnimation(
 
         if (showDripAccent) {
             drawRoundRect(
-                color = GoldAccent.copy(alpha = 0.35f),
+                color = GoldAccent.copy(alpha = 0.36f),
                 topLeft = Offset(w * 0.22f, h * 0.36f),
                 size = Size(w * 0.56f, h * 0.09f),
                 cornerRadius = CornerRadius(w * 0.08f, w * 0.08f)

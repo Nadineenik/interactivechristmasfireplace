@@ -1,6 +1,12 @@
 package com.nadinee.interactivechristmasfireplace.presentation.fireplace
 
 import android.app.Activity
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,12 +52,17 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.nadinee.interactivechristmasfireplace.audio.HearthAudioEngine
 import com.nadinee.interactivechristmasfireplace.domain.SnowLevel
 import com.nadinee.interactivechristmasfireplace.presentation.components.BottomControlDock
+import com.nadinee.interactivechristmasfireplace.presentation.components.CeilingGarland
 import com.nadinee.interactivechristmasfireplace.presentation.components.ChristmasTree
 import com.nadinee.interactivechristmasfireplace.presentation.components.EvergreenWreath
 import com.nadinee.interactivechristmasfireplace.presentation.components.FireplaceMantel
 import com.nadinee.interactivechristmasfireplace.presentation.components.FireplaceSurround
 import com.nadinee.interactivechristmasfireplace.presentation.components.FramedPaintings
 import com.nadinee.interactivechristmasfireplace.presentation.components.HearthRug
+import com.nadinee.interactivechristmasfireplace.presentation.components.LeftHearthProps
+import com.nadinee.interactivechristmasfireplace.presentation.components.LeftWallSwag
+import com.nadinee.interactivechristmasfireplace.presentation.components.MantelGarlandOverlay
+import com.nadinee.interactivechristmasfireplace.presentation.components.RoomAtmosphereOverlay
 import com.nadinee.interactivechristmasfireplace.presentation.components.RoomBackground
 import com.nadinee.interactivechristmasfireplace.presentation.components.WindowScene
 import com.nadinee.interactivechristmasfireplace.presentation.components.WingbackArmchair
@@ -72,7 +83,19 @@ fun FireplaceScreen(
     val state by viewModel.uiState.collectAsState()
     val settings = state.settings
 
-    // Procedural WebAudio-equivalent fire synthesizer
+    // Shared twinkling rhythm driving alternating odd/even bulbs across all garlands & tree
+    val twinkleTransition = rememberInfiniteTransition(label = "twinkle")
+    val twinklePhase by twinkleTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "twinklePhase"
+    )
+
+    // Procedural audio engine
     val audioEngine = remember { HearthAudioEngine() }
     LaunchedEffect(
         settings.soundOn,
@@ -128,17 +151,16 @@ fun FireplaceScreen(
                 }
             }
     ) {
-        // Background room architecture, lighting & dust motes
+        // 1. Background room architecture, wood grain, chimney breast & hearth glow
         RoomBackground(
-            lighting = settings.lighting,
-            roomBrightnessPercent = settings.roomBrightness,
             fireBrightnessPercent = settings.fireBrightness
         )
 
-        // Window with blue hour sky, clipped snow & evergreen garland
+        // 2. Centered Blue Hour window with 5-point star, snow & lush evergreen garland
         WindowScene(
             snowLevel = settings.snowLevel,
             garlandsEnabled = settings.garlandsEnabled,
+            twinklePhase = twinklePhase,
             onCycleSnow = viewModel::cycleSnow,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -146,66 +168,111 @@ fun FireplaceScreen(
                 .offset { IntOffset((parallaxX * 0.45f).roundToInt(), (parallaxY * 0.45f).roundToInt()) }
         )
 
-        // Framed winter paintings above mantel
+        // 3. Left wall festive evergreen swag with twin brass bells
+        LeftWallSwag(
+            garlandsEnabled = settings.garlandsEnabled,
+            twinklePhase = twinklePhase,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 176.dp, start = 6.dp)
+                .offset { IntOffset((parallaxX * 0.35f).roundToInt(), (parallaxY * 0.35f).roundToInt()) }
+        )
+
+        // 4. Framed winter paintings hung above fireplace
         FramedPaintings(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 290.dp)
+                .padding(top = 284.dp)
                 .offset { IntOffset((parallaxX * 0.45f).roundToInt(), (parallaxY * 0.45f).roundToInt()) }
         )
 
-        // Festive evergreen wreath centered above mantel
+        // 5. Evergreen wreath centered above mantel
         EvergreenWreath(
+            garlandsEnabled = settings.garlandsEnabled,
+            twinklePhase = twinklePhase,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 376.dp)
+                .padding(top = 380.dp)
                 .offset { IntOffset((parallaxX * 0.50f).roundToInt(), (parallaxY * 0.50f).roundToInt()) }
         )
 
-        // Festive hearth rug
-        HearthRug(
+        // 6. Ceiling evergreen garland & fairy lights
+        CeilingGarland(
+            garlandsEnabled = settings.garlandsEnabled,
+            twinklePhase = twinklePhase,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 62.dp)
-                .offset { IntOffset((parallaxX * 0.90f).roundToInt(), (parallaxY * 0.60f).roundToInt()) }
+                .align(Alignment.TopCenter)
+                .padding(top = 48.dp)
+                .offset { IntOffset((parallaxX * 1.15f).roundToInt(), (parallaxY * 0.75f).roundToInt()) }
         )
 
-        // Centerpiece Fireplace (mantel + garland + stockings + surround + firebox)
-        Column(
+        // 7. Centerpiece Fireplace (flush mantel + surround + zero-gap garland/stockings overlay)
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 86.dp)
+                .padding(bottom = 80.dp)
                 .offset { IntOffset((parallaxX * 0.75f).roundToInt(), (parallaxY * 0.65f).roundToInt()) },
-            horizontalAlignment = Alignment.CenterHorizontally
+            contentAlignment = Alignment.TopCenter
         ) {
-            FireplaceMantel(
-                settings = settings,
-                onToggleCandle = viewModel::toggleCandle,
-                onToggleGarlands = viewModel::toggleGarlands
-            )
-            FireplaceSurround(
-                settings = settings,
-                sparkBurstEvent = state.sparkBurstEvent,
-                onTapFire = { viewModel.triggerSparkBurst(count = 18, fromLogs = false) },
-                onTapLogs = { viewModel.triggerSparkBurst(count = 14, fromLogs = true) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                FireplaceMantel(
+                    settings = settings,
+                    onToggleCandle = viewModel::toggleCandle
+                )
+                FireplaceSurround(
+                    settings = settings,
+                    sparkBurstEvent = state.sparkBurstEvent,
+                    onTapFire = { viewModel.triggerSparkBurst(count = 18, fromLogs = false) },
+                    onTapLogs = { viewModel.triggerSparkBurst(count = 14, fromLogs = true) }
+                )
+            }
+            MantelGarlandOverlay(
+                garlandsEnabled = settings.garlandsEnabled,
+                twinklePhase = twinklePhase,
+                onToggleGarlands = viewModel::toggleGarlands,
+                modifier = Modifier.padding(top = 82.dp)
             )
         }
 
-        // Left foreground wingback armchair
+        // 8. Woven hearth rug with fringe & hot cocoa tray
+        HearthRug(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 54.dp)
+                .offset { IntOffset((parallaxX * 0.90f).roundToInt(), (parallaxY * 0.60f).roundToInt()) }
+        )
+
+        // 9. Left hearth props: brass lantern, firewood basket, poinsettia, gifts & iron poker
+        LeftHearthProps(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = 110.dp, y = (-64).dp)
+                .offset { IntOffset((parallaxX * 0.95f).roundToInt(), (parallaxY * 0.70f).roundToInt()) }
+        )
+
+        // 10. Left foreground wingback armchair with throw blanket & star pillow
         WingbackArmchair(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .offset(x = (-32).dp, y = (-52).dp)
+                .offset(x = (-32).dp, y = (-46).dp)
                 .offset { IntOffset((parallaxX * 1.05f).roundToInt(), (parallaxY * 0.75f).roundToInt()) }
         )
 
-        // Right foreground Christmas tree with lights & gifts
+        // 11. Right foreground realistic Christmas tree with lights, candy canes & gifts
         ChristmasTree(
             garlandsEnabled = settings.garlandsEnabled,
+            twinklePhase = twinklePhase,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = 8.dp, y = (-68).dp)
+                .offset(x = 8.dp, y = (-64).dp)
                 .offset { IntOffset((parallaxX * 1.05f).roundToInt(), (parallaxY * 0.75f).roundToInt()) }
+        )
+
+        // 12. Volumetric rays, warm firelight cone, floating bokeh dust motes & radial lighting vignette
+        RoomAtmosphereOverlay(
+            lighting = settings.lighting,
+            roomBrightnessPercent = settings.roomBrightness,
+            fireBrightnessPercent = settings.fireBrightness
         )
 
         // Top compact header (hidden in fullscreen)
