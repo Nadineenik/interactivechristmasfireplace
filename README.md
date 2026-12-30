@@ -3,6 +3,22 @@
 Уютный интерактивный рождественский камин на **Kotlin + Jetpack Compose** (проект **Day 27 / 30**).  
 Полностью анимированная сцена на Compose `Canvas` с живым огнём, искрами, снегопадом за окном, праздничным декором, процедурным звуком потрескивающих дров и режимом полноэкранной заставки.
 
+![Interactive Christmas Fireplace Banner](docs/screenshots/banner.png)
+
+---
+
+## Скриншоты
+
+<p align="center">
+  <img src="docs/screenshots/fireplace-room.png" alt="Главный экран — комната с камином" width="320" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/settings-sheet.png" alt="Панель настроек камина" width="320" />
+</p>
+
+<p align="center">
+  <sub>Главный экран (Winter Night) &nbsp;·&nbsp; Панель настроек (Presets)</sub>
+</p>
+
 ---
 
 ## Возможности
